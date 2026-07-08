@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker Card Demo</title>
+    <link rel="stylesheet" href="../../easemotion.css">
+    <link rel="stylesheet" href="./style.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const FitnessTrackerCard = ({
+            title = 'Daily Activity',
+            icon = '🏃',
+            value = 0,
+            target = 10000,
+            unit = 'steps',
+            color = '#6366f1',
+            progress = 0,
+            onCardClick = null,
+            showDetails = true,
+            children = null
+        }) => {
+            const [isExpanded, setIsExpanded] = React.useState(false);
+            const [isPressed, setIsPressed] = React.useState(false);
+
+            const progressPercent = Math.min((value / target) * 100, 100);
+            const displayProgress = progress || progressPercent;
+
+            const handleCardClick = () => {
+                setIsPressed(true);
+                setTimeout(() => setIsPressed(false), 150);
+                
+                if (onCardClick) {
+                    onCardClick();
+                } else {
+                    setIsExpanded(!isExpanded);
+                }
+            };
+
+            const getProgressColor = () => {
+                if (displayProgress >= 80) return '#10b981';
+                if (displayProgress >= 50) return '#6366f1';
+                if (displayProgress >= 25) return '#f59e0b';
+                return '#ef4444';
+            };
+
+            return (
+                <div 
+                    className={`fitness-card ${isExpanded ? 'expanded' : ''} ${isPressed ? 'pressed' : ''}`}
+                    onClick={handleCardClick}
+                    style={{ '--card-color': color, '--progress-color': getProgressColor() }}
+                >
+                    <div className="fitness-card-header">
+                        <div className="fitness-card-icon">{icon}</div>
+                        <div className="fitness-card-title">
+                            <h3>{title}</h3>
+                            <span className="fitness-card-subtitle">Today's Progress</span>
+                        </div>
+                        <div className="fitness-card-toggle">
+                            <span className={`toggle-icon ${isExpanded ? 'rotated' : ''}`}>▼</span>
+                        </div>
+                    </div>
+
+                    <div className="fitness-card-content">
+                        <div className="fitness-value-display">
+                            <div className="fitness-value">{value.toLocaleString()}</div>
+                            <div className="fitness-unit">{unit}</div>
+                        </div>
+
+                        <div className="fitness-progress-container">
+                            <div className="fitness-progress-bar">
+                                <div 
+                                    className="fitness-progress-fill"
+                                    style={{ width: `${displayPercent}%` }}
+                                />
+                            </div>
+                            <div className="fitness-progress-label">
+                                {displayProgress.toFixed(0)}% of {target.toLocaleString()} {unit}
+                            </div>
+                        </div>
+
+                        {showDetails && isExpanded && (
+                            <div className="fitness-card-details ease-slide-down ease-fade-in">
+                                {children || (
+                                    <div className="fitness-details-default">
+                                        <div className="fitness-detail-item">
+                                            <span className="detail-label">Remaining</span>
+                                            <span className="detail-value">
+                                                {Math.max(target - value, 0).toLocaleString()} {unit}
+                                            </span>
+                                        </div>
+                                        <div className="fitness-detail-item">
+                                            <span className="detail-label">Status</span>
+                                            <span className={`detail-value status-${displayProgress >= 50 ? 'good' : 'warning'}`}>
+                                                {displayProgress >= 80 ? 'Excellent' : displayProgress >= 50 ? 'On Track' : 'Needs Work'}
+                                            </span>
+                                        </div>
+                                        <div className="fitness-detail-item">
+                                            <span className="detail-label">Trend</span>
+                                            <span className="detail-value">
+                                                {displayProgress >= 50 ? '↑ Increasing' : '↓ Decreasing'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="elastic-slide-indicator" />
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="demo-container">
+                    <header className="demo-header">
+                        <h1>Fitness Tracker Card</h1>
+                        <p>React component with elastic slide interaction</p>
+                    </header>
+
+                    <div className="cards-grid">
+                        <FitnessTrackerCard
+                            title="Daily Steps"
+                            icon="👟"
+                            value={7532}
+                            target={10000}
+                            unit="steps"
+                            color="#6366f1"
+                        />
+
+                        <FitnessTrackerCard
+                            title="Calories Burned"
+                            icon="🔥"
+                            value={1850}
+                            target={2500}
+                            unit="kcal"
+                            color="#ef4444"
+                        />
+
+                        <FitnessTrackerCard
+                            title="Active Minutes"
+                            icon="⏱️"
+                            value={45}
+                            target={60}
+                            unit="min"
+                            color="#10b981"
+                        />
+
+                        <FitnessTrackerCard
+                            title="Distance"
+                            icon="📍"
+                            value={5.2}
+                            target={8}
+                            unit="km"
+                            color="#f59e0b"
+                        />
+
+                        <FitnessTrackerCard
+                            title="Water Intake"
+                            icon="💧"
+                            value={6}
+                            target={8}
+                            unit="glasses"
+                            color="#3b82f6"
+                        />
+
+                        <FitnessTrackerCard
+                            title="Sleep Hours"
+                            icon="😴"
+                            value={7.5}
+                            target={8}
+                            unit="hours"
+                            color="#8b5cf6"
+                        />
+                    </div>
+
+                    <div className="demo-info">
+                        <h2>Features</h2>
+                        <ul>
+                            <li>Elastic slide interaction on click</li>
+                            <li>Smooth expand/collapse transitions</li>
+                            <li>Dynamic progress color based on completion</li>
+                            <li>Responsive design for all screen sizes</li>
+                            <li>Customizable props for flexibility</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
